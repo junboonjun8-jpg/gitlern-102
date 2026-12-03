@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KAMA SHABU — ระบบจองคิวร้านชาบูพรีเมียมมินิมอล</title>
+
+  <!-- โหลด Tailwind CSS สำหรับจัดเลย์เอาต์และสไตล์แบบ Responsive -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- โหลดฟอนต์ Inter และ Noto Sans Thai เพื่อความคมชัด อ่านง่าย สไตล์มินิมอล -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Thai"', '"Inter"', 'sans-serif'],
+            display: ['"Inter"', '"Noto Sans Thai"', 'sans-serif'],
+          },
+          colors: {
+            stone: {
+              50: '#FAF9F6',
+              100: '#F3F1EC',
+              200: '#E5E1D8',
+              300: '#D3CDC0',
+              600: '#6E685F',
+              800: '#2A2723',
+              900: '#171513',
+            },
+            ember: {
+              500: '#C84B31',
+              600: '#A93B24',
+              700: '#8A2E1B',
+            },
+          },
+          boxShadow: {
+            soft: '0 10px 30px -10px rgba(23, 21, 19, 0.08)',
+            card: '0 4px 20px -2px rgba(23, 21, 19, 0.05)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ปรับแต่งความนุ่มนวลของการเลื่อนและพื้นผิวแบบ Obsidian Atelier */
+    html {
+      scroll-behavior: smooth;
+      background-color: #0C0B0A;
+      color: #F5F2EC;
+    }
+
+    body {
+      background-color: #0C0B0A;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(200, 75, 49, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(212, 163, 115, 0.08), transparent 34%),
+        linear-gradient(to bottom, #0C0B0A, #110F0E);
+      color: #F5F2EC;
+      overflow-x: hidden;
+    }
+
+    /* เส้นตารางบางเฉียบสไตล์สถาปัตยกรรมพรีเมียม */
+    .atelier-grid {
+      background-image:
+        linear-gradient(to right, rgba(245, 242, 236, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(245, 242, 236, 0.03) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* เอฟเฟกต์แสงเรืองรองของสถานะสด */
+    @keyframes pulseDot {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55);
+      }
+      50% {
+        opacity: 0.65;
+        transform: scale(0.9);
+        box-shadow: 0 0 0 6px rgba(52, 211, 153, 0);
+      }
+    }
+
+    .animate-pulse-dot {
+      animation: pulseDot 2.2s infinite ease-in-out;
+    }
+
+    /* แสงเงาของบัตรคิวเมทัลลิก */
+    .pass-sheen {
+      background:
+        radial-gradient(120% 100% at 100% 0%, rgba(212, 163, 115, 0.18), transparent 55%),
+        radial-gradient(90% 90% at 0% 100%, rgba(200, 75, 49, 0.22), transparent 60%),
+        linear-gradient(145deg, #1A1715 0%, #12100E 55%, #191512 100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#0C0B0A] text-[#F5F2EC] antialiased selection:bg-[#C84B31]/30 selection:text-[#F5F2EC]">
+
+  <!-- แถบนำทางด้านบนแบบ Glassmorphism โทนเข้ม (Top Navigation Bar) -->
+  <header class="sticky top-0 z-30 w-full bg-[#0C0B0A]/80 backdrop-blur-xl border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- โลโก้และชื่อร้าน -->
+      <a href="#top" class="flex items-center gap-3 group min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#C84B31] to-[#7D2614] text-[#F5F2EC] flex items-center justify-center shrink-0 shadow-[0_0_24px_rgba(200,75,49,0.35)] transition-transform duration-300 group-hover:scale-105">
+          <!-- ไอคอนหม้อชาบูแบบมินิมอล (Inline SVG) -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 12h16a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6Z" />
+            <path d="M12 18v3" />
+            <path d="M8 21h8" />
+            <path d="M9 5c0 1.2-1 1.8-1 3" />
+            <path d="M12 4c0 1.4-1 2.2-1 3.5" />
+            <path d="M15 5c0 1.2-1 1.8-1 3" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <div class="font-display font-bold tracking-[0.14em] text-sm sm:text-base text-[#F5F2EC] leading-none">
+            KAMA SHABU
+          </div>
+          <div class="text-[11px] text-[#D4A373]/85 mt-1 truncate tracking-wide">
+            OBSIDIAN HOTPOT &amp; DASHI ATELIER
+          </div>
+        </div>
+      </a>
+
+      <!-- สถานะสดของร้านและปุ่มดูคิว -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div class="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-xs text-[#E5E0D8]">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse-dot"></span>
+          <span>LIVE QUEUE ACTIVE</span>
+        </div>
+        <button
+          type="button"
+          id="btn-jump-ticket"
+          class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-medium bg-[#F5F2EC] text-[#0C0B0A] hover:bg-[#D4A373] hover:text-[#0C0B0A] active:scale-[0.98] transition"
+        >
+          บัตรคิวของฉัน
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- กล่องแจ้งเตือนแบบนุ่มนวลโทนเข้มแทน alert() -->
+  <div
+    id="toast-banner"
+    role="status"
+    aria-live="polite"
+    class="fixed top-20 right-4 left-4 sm:left-auto sm:w-96 z-50 hidden rounded-2xl border px-4 py-3.5 shadow-2xl backdrop-blur-xl transition-all duration-300"
+  >
+          บัตรคิวของฉัน
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- กล่องแจ้งเตือนแบบนุ่มนวลแทน alert() -->
+  <div
+    id="toast-banner"
+    role="status"
+    aria-live="polite"
+    class="fixed top-20 right-4 left-4 sm:left-auto sm:w-96 z-50 hidden rounded-2xl border px-4 py-3.5 shadow-soft backdrop-blur-md transition-all duration-300"
+  >
+    <div class="flex items-start gap-3">
+      <div id="toast-icon" class="mt-0.5 shrink-0"></div>
+      <div class="flex-1 text-sm leading-relaxed" id="toast-message"></div>
+      <button
+        type="button"
+        id="toast-close"
+        aria-label="ปิดข้อความแจ้งเตือน"
+        class="text-stone-600 hover:text-stone-900 p-1 rounded-xl transition"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6 6 18M6 6l12 12" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- เนื้อหาหลัก (Main Content) -->
+  <main id="top" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-10 sm:space-y-12">
+
+    <!-- ส่วนหัวต้อนรับและภาพรวมคิวแบบดุดันพรีเมียม (Hero & Live Queue Command) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+      <div class="lg:col-span-7 atelier-grid bg-[#141210]/90 border border-white/10 rounded-3xl p-6 sm:p-8 flex flex-col justify-between space-y-6 relative overflow-hidden">
+        <div class="space-y-4">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#C84B31]/15 border border-[#C84B31]/35 text-xs font-medium text-[#F2A695]">
+            <span>PRIVATE COUNTER &amp; TABLE RESERVATION</span>
+            <span class="text-[#C84B31]/60">•</span>
+            <span>REAL-TIME TRACKING</span>
+          </div>
+
+          <h1 class="font-display text-3xl sm:text-4xl lg:text-[2.7rem] font-semibold tracking-tight text-[#F5F2EC] leading-[1.15]">
+            ความละเมียดในความเงียบ <span class="text-[#D4A373]">ยกระดับชาบูสู่มาตรฐานใหม่</span>
+          </h1>
+
+          <p class="text-[#A8A196] text-sm sm:text-base leading-relaxed max-w-2xl">
+            จองคิวและเลือกโซนที่นั่งล่วงหน้าได้ทันที ระบบคำนวณเวลารอตามจำนวนคิวในแต่ละโซนจริง พร้อมติดตามลำดับคิวแบบเรียลไทม์โดยไม่ต้องยืนรอหน้าประตู
+          </p>
+        </div>
+
+        <div class="pt-2 flex flex-wrap items-center justify-between gap-4 border-t border-white/10">
+          <a
+            href="#booking-section"
+            class="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-[#C84B31] to-[#A93B24] hover:from-[#D65438] hover:to-[#B84229] text-white text-sm font-semibold shadow-[0_10px_28px_-6px_rgba(200,75,49,0.55)] transition active:scale-[0.98]"
+          >
+            <span>จองคิวและเลือกโต๊ะ</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+          <div class="text-xs text-[#A8A196] space-y-0.5 text-left sm:text-right">
+            <div class="text-[#E5E0D8] font-medium">เปิดทุกวัน 11:00 – 22:00 น.</div>
+            <div>Thonglor Flagship • Floor 02</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- การ์ดสถานะคิวสดแบบ Command Panel (Live Queue Metrics) -->
+      <div class="lg:col-span-5 bg-[#141210] border border-white/10 rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-5">
+        <div class="flex items-center justify-between border-b border-white/10 pb-4">
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D4A373]">Live Queue Radar</p>
+            <p class="text-sm font-medium text-[#F5F2EC] mt-0.5">สถานะคิวร้านแบบเรียลไทม์</p>
+          </div>
+          <button
+            type="button"
+            id="btn-simulate-advance"
+            class="px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-medium text-[#F5F2EC] transition active:scale-[0.97]"
+            title="จำลองการเรียกคิวถัดไปเพื่อทดสอบระบบ"
+          >
+            เรียกคิวถัดไป →
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div class="bg-[#0C0B0A] border border-white/10 rounded-2xl p-3.5 text-center">
+            <div class="text-[11px] text-[#A8A196]">กำลังเรียก</div>
+            <div id="stat-serving" class="font-display text-xl sm:text-2xl font-bold text-[#E06449] mt-1">
+              A-012
+            </div>
+          </div>
+          <div class="bg-[#0C0B0A] border border-white/10 rounded-2xl p-3.5 text-center">
+            <div class="text-[11px] text-[#A8A196]">คิวรอทั้งหมด</div>
+            <div id="stat-waiting-count" class="font-display text-xl sm:text-2xl font-bold text-[#F5F2EC] mt-1">
+              4
+            </div>
+          </div>
+          <div class="bg-[#0C0B0A] border border-white/10 rounded-2xl p-3.5 text-center">
+            <div class="text-[11px] text-[#A8A196]">เวลารอโดยรวม</div>
+            <div id="stat-est-wait" class="font-display text-xl sm:text-2xl font-bold text-[#D4A373] mt-1">
+              ~20 น.
+            </div>
+          </div>
+        </div>
+
+        <!-- แถบความคืบหน้าของรอบคิว (Queue Flow Meter) -->
+        <div class="bg-[#0C0B0A] border border-white/10 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-[#A8A196]">ความหนาแน่นของคิวขณะนี้</span>
+            <span id="queue-load-label" class="font-medium text-[#D4A373]">ระดับปานกลาง</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+            <div
+              id="queue-load-bar"
+              class="h-full rounded-full bg-gradient-to-r from-[#D4A373] to-[#C84B31] transition-all duration-500"
+              style="width: 40%"
+            ></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-[#A8A196]">
+            <span>หม้อเดี่ยว &amp; โต๊ะรวมพร้อมหมุนเวียน</span>
+            <span id="last-updated-label">ซิงก์อัตโนมัติ</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- พื้นที่หลัก: ฟอร์มจองคิว + ผังโซน (ซ้าย) และ บัตรคิว / รายการคิวรอ (ขวา) -->
+    <section id="booking-section" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+      <!-- คอลัมน์ซ้าย: ฟอร์มจองคิวแบบพรีเมียม (7 คอลัมน์) -->
+      <div class="lg:col-span-7 bg-[#141210] border border-white/10 rounded-3xl p-5 sm:p-7 lg:p-8 shadow-2xl">
+        <div class="mb-6 flex flex-wrap items-end justify-between gap-2 border-b border-white/10 pb-5">
+          <div>
+            <span class="text-[11px] font-semibold text-[#D4A373] tracking-[0.14em] uppercase">Step-by-Step Reservation</span>
+            <h2 class="text-xl sm:text-2xl font-semibold text-[#F5F2EC] mt-1">จองคิวและเลือกโซนที่นั่ง</h2>
+          </div>
+          <span class="text-xs text-[#A8A196]">ออกบัตรคิวทันทีไม่มีค่ามัดจำ</span>
+        </div>
+
+        <form id="queue-form" class="space-y-7" novalidate>
+          <!-- 1. เลือกขนาดโต๊ะ / โซนที่นั่งแบบ Interactive Zone Cards -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <label class="block text-sm font-medium text-[#F5F2EC]">
+                1. เลือกโซนที่นั่งและจำนวนผู้ทาน
+              </label>
+              <span id="zone-wait-preview" class="text-xs text-[#D4A373]">โซน A รอประมาณ 5 นาที</span>
+            </div>
+
+            <div id="table-options" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <button
+                type="button"
+                data-table="1-2 ท่าน"
+                data-prefix="A"
+                data-zone-name="Solo Counter"
+                data-avg-mins="8"
+                class="table-choice text-left p-4 rounded-2xl border-2 border-[#D4A373] bg-[#1E1A17] transition focus:outline-none"
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-semibold text-sm text-[#F5F2EC]">เคาน์เตอร์ 1–2 ท่าน</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded-full bg-[#D4A373] text-[#0C0B0A] font-semibold">โซน A</span>
+                </div>
+                <p class="text-xs text-[#A8A196] mt-2 leading-relaxed">หม้อทองแดงส่วนตัว 1 ช่อง เหมาะกับสายชิลหรือทานคู่</p>
+                <div id="zone-count-A" class="mt-3 pt-2.5 border-t border-white/10 text-[11px] text-[#E5E0D8]">
+                  คิวรอในโซน: 2 คิว
+                </div>
+              </button>
+
+              <button
+                type="button"
+                data-table="3-4 ท่าน"
+                data-prefix="B"
+                data-zone-name="Atelier Table"
+                data-avg-mins="12"
+                class="table-choice text-left p-4 rounded-2xl border border-white/10 bg-[#0E0D0C] hover:border-white/25 transition focus:outline-none"
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-semibold text-sm text-[#F5F2EC]">โต๊ะกลาง 3–4 ท่าน</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-[#E5E0D8] font-medium">โซน B</span>
+                </div>
+                <p class="text-xs text-[#A8A196] mt-2 leading-relaxed">โต๊ะหินอ่อนขนาดพอดี หม้อแบ่ง 2 ซุปแบบพรีเมียม</p>
+                <div id="zone-count-B" class="mt-3 pt-2.5 border-t border-white/10 text-[11px] text-[#A8A196]">
+                  คิวรอในโซน: 1 คิว
+                </div>
+              </button>
+
+              <button
+                type="button"
+                data-table="5-6 ท่าน"
+                data-prefix="C"
+                data-zone-name="Private Booth"
+                data-avg-mins="18"
+                class="table-choice text-left p-4 rounded-2xl border border-white/10 bg-[#0E0D0C] hover:border-white/25 transition focus:outline-none"
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-semibold text-sm text-[#F5F2EC]">บูธใหญ่ 5–6 ท่าน</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-[#E5E0D8] font-medium">โซน C</span>
+                </div>
+                <p class="text-xs text-[#A8A196] mt-2 leading-relaxed">ฉากกั้นเป็นสัดส่วน เหมาะกับกลุ่มเพื่อนหรือครอบครัว</p>
+                <div id="zone-count-C" class="mt-3 pt-2.5 border-t border-white/10 text-[11px] text-[#A8A196]">
+                  คิวรอในโซน: 1 คิว
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. เลือกรอบเวลาที่ต้องการ -->
+          <div class="space-y-2.5">
+            <label class="block text-sm font-medium text-[#F5F2EC]">
+              2. เลือกรูปแบบการเข้าใช้บริการ
+            </label>
+            <div id="slot-options" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <button
+                type="button"
+                data-slot="คิวทันที (Walk-in)"
+                class="slot-choice px-3.5 py-2.5 rounded-2xl border-2 border-[#D4A373] bg-[#1E1A17] text-xs sm:text-sm font-medium text-[#F5F2EC] transition"
+              >
+                คิวทันที
+              </button>
+              <button
+                type="button"
+                data-slot="21:30 น."
+                class="slot-choice px-3.5 py-2.5 rounded-2xl border border-white/10 bg-[#0E0D0C] hover:border-white/25 text-xs sm:text-sm font-medium text-[#A8A196] transition"
+              >
+                21:30 น.
+              </button>
+              <button
+                type="button"
+                data-slot="21:45 น."
+                class="slot-choice px-3.5 py-2.5 rounded-2xl border border-white/10 bg-[#0E0D0C] hover:border-white/25 text-xs sm:text-sm font-medium text-[#A8A196] transition"
+              >
+                21:45 น.
+              </button>
+              <button
+                type="button"
+                data-slot="22:00 น."
+                class="slot-choice px-3.5 py-2.5 rounded-2xl border border-white/10 bg-[#0E0D0C] hover:border-white/25 text-xs sm:text-sm font-medium text-[#A8A196] transition"
+              >
+                22:00 น.
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. น้ำซุปแนะนำที่อยากลิ้มลองล่วงหน้า -->
+          <div class="space-y-2.5">
+            <label class="block text-sm font-medium text-[#F5F2EC]">
+              3. เลือกน้ำซุปซิกเนเจอร์ล่วงหน้า <span class="text-xs font-normal text-[#A8A196]">(สูงสุด 2 รสชาติ)</span>
+            </label>
+            <div id="soup-options" class="flex flex-wrap gap-2">
+              <button
+                type="button"
+                data-soup="ดาชิคอมบุต้นตำรับ"
+                class="soup-choice px-4 py-2 rounded-full border border-white/15 bg-[#0E0D0C] hover:border-white/30 text-xs sm:text-sm text-[#E5E0D8] transition"
+              >
+                ดาชิคอมบุต้นตำรับ
+              </button>
+              <button
+                type="button"
+                data-soup="สุกี้ยากี้คันโต"
+                class="soup-choice px-4 py-2 rounded-full border border-white/15 bg-[#0E0D0C] hover:border-white/30 text-xs sm:text-sm text-[#E5E0D8] transition"
+              >
+                สุกี้ยากี้คันโต
+              </button>
+              <button
+                type="button"
+                data-soup="ซุปมิโซะงาคั่ว"
+                class="soup-choice px-4 py-2 rounded-full border border-white/15 bg-[#0E0D0C] hover:border-white/30 text-xs sm:text-sm text-[#E5E0D8] transition"
+              >
+                ซุปมิโซะงาคั่ว
+              </button>
+              <button
+                type="button"
+                data-soup="ซุปเห็ดทรัฟเฟิลดำ"
+                class="soup-choice px-4 py-2 rounded-full border border-white/15 bg-[#0E0D0C] hover:border-white/30 text-xs sm:text-sm text-[#E5E0D8] transition"
+              >
+                ซุปเห็ดทรัฟเฟิลดำ
+              </button>
+            </div>
+          </div>
+
+          <!-- 4. ข้อมูลผู้จอง -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+            <div class="space-y-1.5">
+              <label for="customer-name" class="block text-sm font-medium text-[#F5F2EC]">
+                ชื่อผู้จอง <span class="text-[#E06449]">*</span>
+              </label>
+              <input
+                id="customer-name"
+                name="customerName"
+                type="text"
+                placeholder="เช่น คุณพิมพ์ชนก"
+                class="w-full px-4 py-3 rounded-2xl bg-[#0E0D0C] border border-white/15 text-sm text-[#F5F2EC] placeholder:text-[#787268] focus:bg-[#191614] focus:border-[#D4A373] focus:outline-none transition"
+                required
+              />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="customer-phone" class="block text-sm font-medium text-[#F5F2EC]">
+                เบอร์โทรศัพท์ <span class="text-[#E06449]">*</span>
+              </label>
+              <input
+                id="customer-phone"
+                name="customerPhone"
+                type="tel"
+                inputmode="tel"
+                placeholder="08X-XXX-XXXX"
+                class="w-full px-4 py-3 rounded-2xl bg-[#0E0D0C] border border-white/15 text-sm text-[#F5F2EC] placeholder:text-[#787268] focus:bg-[#191614] focus:border-[#D4A373] focus:outline-none transition"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="customer-note" class="block text-sm font-medium text-[#F5F2EC]">
+              คำขอพิเศษ <span class="text-xs font-normal text-[#A8A196]">(ไม่บังคับ)</span>
+            </label>
+            <input
+              id="customer-note"
+              name="customerNote"
+              type="text"
+              placeholder="เช่น โซนเงียบสงบ, เก้าอี้เด็ก หรือข้อจำกัดด้านอาหาร"
+              class="w-full px-4 py-3 rounded-2xl bg-[#0E0D0C] border border-white/15 text-sm text-[#F5F2EC] placeholder:text-[#787268] focus:bg-[#191614] focus:border-[#D4A373] focus:outline-none transition"
+            />
+          </div>
+
+          <!-- ปุ่มยืนยันการรับคิว -->
+          <div class="pt-2">
+            <button
+              type="submit"
+              class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-[#D4A373] to-[#B88452] hover:from-[#E0B386] hover:to-[#C7925E] text-[#0C0B0A] font-semibold text-sm sm:text-base shadow-[0_12px_30px_-8px_rgba(212,163,115,0.4)] transition active:scale-[0.99] flex items-center justify-center gap-2"
+            >
+              <span>ยืนยันและออกบัตรคิว VIP</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- คอลัมน์ขวา: บัตรคิวของฉัน และ ลำดับคิวรอในร้าน (5 คอลัมน์) -->
+      <div id="my-ticket-panel" class="lg:col-span-5 space-y-6">
+
+        <!-- การ์ดบัตรคิวของลูกค้า -->
+        <div class="bg-[#141210] border border-white/10 rounded-3xl p-5 sm:p-6 shadow-2xl">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#A8A196]">Digital Queue Pass</span>
+            <span id="ticket-status-badge" class="px-3 py-1 rounded-full text-xs font-medium bg-white/[0.06] text-[#D4A373] border border-white/10">
+              ยังไม่มีคิวที่จอง
+            </span>
+          </div>
+
+          <!-- กรณีที่ยังไม่ได้จองคิว -->
+          <div id="empty-ticket-state" class="py-9 px-4 text-center rounded-2xl bg-[#0E0D0C] border border-dashed border-white/15 space-y-2.5">
+            <div class="w-11 h-11 rounded-2xl bg-white/[0.05] border border-white/10 text-[#D4A373] mx-auto flex items-center justify-center">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+                <rect x="9" y="3" width="6" height="4" rx="1" />
+                <path d="M9 12h6M9 16h4" stroke-linecap="round" />
+              </svg>
+            </div>
+            <p class="text-sm font-medium text-[#F5F2EC]">ยังไม่มีบัตรคิวในระบบ</p>
+            <p class="text-xs text-[#A8A196] max-w-xs mx-auto leading-relaxed">
+              เลือกโซนที่นั่งและกรอกข้อมูลด้านซ้ายเพื่อรับบัตรคิวพร้อมระบบติดตามเวลารอแบบสด
+            </p>
+          </div>
+
+          <!-- กรณีที่มีบัตรคิวแล้ว -->
+          <div id="active-ticket-state" class="hidden space-y-5">
+            <div class="rounded-2xl pass-sheen border border-[#D4A373]/30 text-[#F5F2EC] p-5 relative overflow-hidden">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <div class="text-[11px] uppercase tracking-wider text-[#D4A373]">Queue Number</div>
+                  <div id="ticket-code" class="font-display text-4xl font-bold tracking-tight text-white mt-1">
+                    A-017
+                  </div>
+                </div>
+                <div class="text-right">
+                  <div class="text-[11px] uppercase tracking-wider text-[#A8A196]">รออีกประมาณ</div>
+                  <div id="ticket-eta" class="text-lg font-bold text-[#D4A373] mt-1">
+                    ~15 นาที
+                  </div>
+                </div>
+              </div>
+
+              <div class="border-t border-dashed border-white/15 my-4"></div>
+
+              <dl class="grid grid-cols-2 gap-y-3 gap-x-4 text-xs">
+                <div>
+                  <dt class="text-[#A8A196]">ผู้จอง</dt>
+                  <dd id="ticket-name" class="font-medium text-white mt-0.5 truncate">-</dd>
+                </div>
+                <div>
+                  <dt class="text-[#A8A196]">เบอร์ติดต่อ</dt>
+                  <dd id="ticket-phone" class="font-medium text-white mt-0.5">-</dd>
+                </div>
+                <div>
+                  <dt class="text-[#A8A196]">โซน / ขนาดโต๊ะ</dt>
+                  <dd id="ticket-table" class="font-medium text-white mt-0.5">-</dd>
+                </div>
+                <div>
+                  <dt class="text-[#A8A196]">รอบที่เลือก</dt>
+                  <dd id="ticket-slot" class="font-medium text-white mt-0.5">-</dd>
+                </div>
+              </dl>
+
+              <div id="ticket-soups-row" class="mt-3.5 pt-3 border-t border-white/10 text-xs hidden">
+                <span class="text-[#A8A196]">ซุปที่เลือก: </span>
+                <span id="ticket-soups" class="text-[#D4A373] font-medium"></span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+              <button
+                type="button"
+                id="btn-copy-ticket"
+                class="flex-1 py-2.5 px-4 rounded-2xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/10 text-[#F5F2EC] text-xs sm:text-sm font-medium transition active:scale-[0.98]"
+              >
+                คัดลอกรหัสคิว
+              </button>
+              <button
+                type="button"
+                id="btn-cancel-ticket"
+                class="py-2.5 px-4 rounded-2xl border border-white/10 hover:border-[#C84B31] hover:bg-[#C84B31]/15 hover:text-[#F2A695] text-[#A8A196] text-xs sm:text-sm font-medium transition active:scale-[0.98]"
+              >
+                ยกเลิกคิว
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- รายการคิวที่กำลังรออยู่ตอนนี้ (Live Queue List) -->
+        <div class="bg-[#141210] border border-white/10 rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-[#F5F2EC]">ลำดับคิวรอในระบบ</h3>
+            <span id="queue-total-pill" class="text-xs px-3 py-1 rounded-full bg-white/[0.05] border border-white/10 text-[#D4A373]">
+              4 คิว
+            </span>
+          </div>
+
+          <ul id="live-queue-list" class="space-y-2.5">
+            <!-- เติมรายการคิวแบบไดนามิกด้วย JavaScript -->
+          </ul>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ส่วนท้ายหน้าเว็บ (Dark Atelier Footer) -->
+  <footer class="border-t border-white/10 bg-[#0A0908] mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#A8A196]">
+      <div><span class="text-[#F5F2EC] font-medium">KAMA SHABU</span> • Obsidian Hotpot &amp; Dashi Atelier</div>
+      <div>กรุณารายงานตัวก่อนถึงคิว 5–10 นาที • เลยคิวเกิน 10 นาทีขอสงวนสิทธิ์ข้ามลำดับ</div>
+    </div>
+  </footer>
+
+  <!-- สคริปต์จัดการสถานะคิว การจอง และอินเทอร์แอกชันทั้งหมด -->
+  <script>
+    (function () {
+      'use strict';
+
+      // สถานะเริ่มต้นของระบบคิวในร้าน (จำลองข้อมูลเริ่มต้นให้เห็นภาพการทำงานทันที)
+      const state = {
+        servingCode: 'A-012',
+        nextSequence: { A: 17, B: 9, C: 4 },
+        selectedTable: {
+          label: '1-2 ท่าน',
+          prefix: 'A',
+          zoneName: 'Solo Counter',
+          avgMins: 8,
+        },
+        selectedSlot: 'คิวทันที (Walk-in)',
+        selectedSoups: [],
+        activeTicket: null,
+        queueItems: [
+          { code: 'A-013', name: 'คุณกานดา', table: '1-2 ท่าน', prefix: 'A', slot: 'คิวทันที (Walk-in)', waitMins: 5, isUser: false },
+          { code: 'B-007', name: 'คุณธนวัฒน์', table: '3-4 ท่าน', prefix: 'B', slot: 'คิวทันที (Walk-in)', waitMins: 10, isUser: false },
+          { code: 'A-014', name: 'คุณมินตรา', table: '1-2 ท่าน', prefix: 'A', slot: 'คิวทันที (Walk-in)', waitMins: 15, isUser: false },
+          { code: 'C-003', name: 'คุณภูมิพัฒน์', table: '5-6 ท่าน', prefix: 'C', slot: '21:30 น.', waitMins: 20, isUser: false },
+        ],
+      };
+
+      // อ้างอิงองค์ประกอบ DOM ที่สำคัญ
+      const el = {
+        form: document.getElementById('queue-form'),
+        nameInput: document.getElementById('customer-name'),
+        phoneInput: document.getElementById('customer-phone'),
+        noteInput: document.getElementById('customer-note'),
+        tableButtons: Array.from(document.querySelectorAll('.table-choice')),
+        slotButtons: Array.from(document.querySelectorAll('.slot-choice')),
+        soupButtons: Array.from(document.querySelectorAll('.soup-choice')),
+        zoneWaitPreview: document.getElementById('zone-wait-preview'),
+        zoneCountA: document.getElementById('zone-count-A'),
+        zoneCountB: document.getElementById('zone-count-B'),
+        zoneCountC: document.getElementById('zone-count-C'),
+        statServing: document.getElementById('stat-serving'),
+        statWaitingCount: document.getElementById('stat-waiting-count'),
+        statEstWait: document.getElementById('stat-est-wait'),
+        queueLoadLabel: document.getElementById('queue-load-label'),
+        queueLoadBar: document.getElementById('queue-load-bar'),
+        queueTotalPill: document.getElementById('queue-total-pill'),
+        liveQueueList: document.getElementById('live-queue-list'),
+        emptyTicketState: document.getElementById('empty-ticket-state'),
+        activeTicketState: document.getElementById('active-ticket-state'),
+        ticketStatusBadge: document.getElementById('ticket-status-badge'),
+        ticketCode: document.getElementById('ticket-code'),
+        ticketEta: document.getElementById('ticket-eta'),
+        ticketName: document.getElementById('ticket-name'),
+        ticketPhone: document.getElementById('ticket-phone'),
+        ticketTable: document.getElementById('ticket-table'),
+        ticketSlot: document.getElementById('ticket-slot'),
+        ticketSoupsRow: document.getElementById('ticket-soups-row'),
+        ticketSoups: document.getElementById('ticket-soups'),
+        btnCopyTicket: document.getElementById('btn-copy-ticket'),
+        btnCancelTicket: document.getElementById('btn-cancel-ticket'),
+        btnSimulateAdvance: document.getElementById('btn-simulate-advance'),
+        btnJumpTicket: document.getElementById('btn-jump-ticket'),
+        toastBanner: document.getElementById('toast-banner'),
+        toastMessage: document.getElementById('toast-message'),
+        toastIcon: document.getElementById('toast-icon'),
+        toastClose: document.getElementById('toast-close'),
+      };
+
+      let toastTimer = null;
+
+      /**
+       * แสดงกล่องข้อความแจ้งเตือนแบบนุ่มนวลโทนเข้ม (แทนการใช้ alert)
+       * @param {string} message ข้อความที่ต้องการแสดง
+       * @param {'success'|'error'|'info'} type ประเภทข้อความ
+       */
+      function showToast(message, type) {
+        if (!el.toastBanner || !el.toastMessage) return;
+
+        if (toastTimer) {
+          clearTimeout(toastTimer);
+        }
+
+        const styles = {
+          success: 'bg-[#191614]/95 text-[#F5F2EC] border-[#D4A373]/40',
+          error: 'bg-[#2A110E]/95 text-white border-[#C84B31]/60',
+          info: 'bg-[#191614]/95 text-[#F5F2EC] border-white/15',
+        };
+
+        const icons = {
+          success:
+            '<svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+          error:
+            '<svg class="w-5 h-5 text-[#E06449]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01" stroke-linecap="round"/></svg>',
+          info:
+            '<svg class="w-5 h-5 text-[#D4A373]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01" stroke-linecap="round"/></svg>',
+        };
+
+        el.toastBanner.className =
+          'fixed top-20 right-4 left-4 sm:left-auto sm:w-96 z-50 rounded-2xl border px-4 py-3.5 shadow-2xl backdrop-blur-xl transition-all duration-300 ' +
+          (styles[type] || styles.info);
+
+        if (el.toastIcon) {
+          el.toastIcon.innerHTML = icons[type] || icons.info;
+        }
+        el.toastMessage.textContent = message;
+        el.toastBanner.classList.remove('hidden');
+
+        toastTimer = setTimeout(function () {
+          el.toastBanner.classList.add('hidden');
+        }, 3600);
+      }
+
+      /**
+       * ป้องกันอักขระพิเศษเวลาแทรกข้อความลง HTML
+       * @param {string} str
+       * @returns {string}
+       */
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      /**
+       * นับจำนวนคิวที่รออยู่ในแต่ละโซน (A, B, C)
+       * @returns {{A: number, B: number, C: number}}
+       */
+      function getZoneCounts() {
+        const counts = { A: 0, B: 0, C: 0 };
+        state.queueItems.forEach(function (item) {
+          const prefix = item.prefix || (item.code ? item.code.charAt(0) : 'A');
+          if (counts[prefix] !== undefined) {
+            counts[prefix] += 1;
+          }
+        });
+        return counts;
+      }
+
+      /**
+       * อัปเดตข้อมูลจำนวนคิวต่อโซนและเวลารอของโซนที่เลือก
+       */
+      function renderZoneStats() {
+        const counts = getZoneCounts();
+        if (el.zoneCountA) el.zoneCountA.textContent = 'คิวรอในโซน: ' + counts.A + ' คิว';
+        if (el.zoneCountB) el.zoneCountB.textContent = 'คิวรอในโซน: ' + counts.B + ' คิว';
+        if (el.zoneCountC) el.zoneCountC.textContent = 'คิวรอในโซน: ' + counts.C + ' คิว';
+
+        const activePrefix = state.selectedTable.prefix;
+        const zoneQueueCount = counts[activePrefix] || 0;
+        const zoneEta = zoneQueueCount === 0 ? 5 : zoneQueueCount * state.selectedTable.avgMins;
+
+        if (el.zoneWaitPreview) {
+          el.zoneWaitPreview.textContent =
+            'โซน ' + activePrefix + ' รอประมาณ ' + zoneEta + ' นาที (' + zoneQueueCount + ' คิว)';
+        }
+      }
+
+      /**
+       * อัปเดตสไตล์ปุ่มเลือกขนาดโต๊ะ / โซน
+       */
+      function renderTableSelection() {
+        el.tableButtons.forEach(function (btn) {
+          const isSelected = btn.getAttribute('data-table') === state.selectedTable.label;
+          const prefix = btn.getAttribute('data-prefix') || 'A';
+          const badgeEl = btn.querySelector('span:last-child');
+          const countEl = btn.querySelector('[id^="zone-count-"]');
+
+          btn.className = isSelected
+            ? 'table-choice text-left p-4 rounded-2xl border-2 border-[#D4A373] bg-[#1E1A17] shadow-[0_0_25px_-8px_rgba(212,163,115,0.3)] transition focus:outline-none'
+            : 'table-choice text-left p-4 rounded-2xl border border-white/10 bg-[#0E0D0C] hover:border-white/25 transition focus:outline-none';
+
+          if (badgeEl) {
+            badgeEl.className = isSelected
+              ? 'text-[11px] px-2.5 py-0.5 rounded-full bg-[#D4A373] text-[#0C0B0A] font-semibold'
+              : 'text-[11px] px-2.5 py-0.5 rounded-full bg-white/10 text-[#E5E0D8] font-medium';
+            badgeEl.textContent = 'โซน ' + prefix;
+          }
+
+          if (countEl) {
+            countEl.className = isSelected
+              ? 'mt-3 pt-2.5 border-t border-white/10 text-[11px] text-[#D4A373] font-medium'
+              : 'mt-3 pt-2.5 border-t border-white/10 text-[11px] text-[#A8A196]';
+          }
+        });
+
+        renderZoneStats();
+      }
+
+      /**
+       * อัปเดตสไตล์ปุ่มเลือกรอบเวลา
+       */
+      function renderSlotSelection() {
+        el.slotButtons.forEach(function (btn) {
+          const isSelected = btn.getAttribute('data-slot') === state.selectedSlot;
+          btn.className = isSelected
+            ? 'slot-choice px-3.5 py-2.5 rounded-2xl border-2 border-[#D4A373] bg-[#1E1A17] text-xs sm:text-sm font-semibold text-[#F5F2EC] transition'
+            : 'slot-choice px-3.5 py-2.5 rounded-2xl border border-white/10 bg-[#0E0D0C] hover:border-white/25 text-xs sm:text-sm font-medium text-[#A8A196] transition';
+        });
+      }
+
+      /**
+       * อัปเดตสไตล์ปุ่มเลือกน้ำซุป (เลือกได้สูงสุด 2 รสชาติ)
+       */
+      function renderSoupSelection() {
+        el.soupButtons.forEach(function (btn) {
+          const soupName = btn.getAttribute('data-soup');
+          const isSelected = state.selectedSoups.includes(soupName);
+          btn.className = isSelected
+            ? 'soup-choice px-4 py-2 rounded-full border border-[#C84B31] bg-[#C84B31] text-xs sm:text-sm font-semibold text-white shadow-[0_6px_18px_-4px_rgba(200,75,49,0.6)] transition'
+            : 'soup-choice px-4 py-2 rounded-full border border-white/15 bg-[#0E0D0C] hover:border-white/30 text-xs sm:text-sm text-[#E5E0D8] transition';
+        });
+      }
+
+      /**
+       * แสดงผลตัวเลขสถิติคิวและรายการคิวที่กำลังรอ
+       */
+      function renderQueueBoard() {
+        const totalWaiting = state.queueItems.length;
+        const estimatedMins = totalWaiting === 0 ? 0 : totalWaiting * 5;
+        const loadPercent = Math.min(100, Math.max(8, totalWaiting * 10));
+
+        if (el.statServing) {
+          el.statServing.textContent = state.servingCode;
+        }
+        if (el.statWaitingCount) {
+          el.statWaitingCount.textContent = String(totalWaiting);
+        }
+        if (el.statEstWait) {
+          el.statEstWait.textContent = totalWaiting === 0 ? 'ว่าง' : '~' + estimatedMins + ' น.';
+        }
+        if (el.queueTotalPill) {
+          el.queueTotalPill.textContent = totalWaiting + ' คิว';
+        }
+        if (el.queueLoadBar) {
+          el.queueLoadBar.style.width = loadPercent + '%';
+        }
+        if (el.queueLoadLabel) {
+          if (totalWaiting === 0) {
+            el.queueLoadLabel.textContent = 'พร้อมเข้าโต๊ะทันที';
+          } else if (totalWaiting <= 4) {
+            el.queueLoadLabel.textContent = 'ระดับปานกลาง';
+          } else if (totalWaiting <= 7) {
+            el.queueLoadLabel.textContent = 'คึกคัก';
+          } else {
+            el.queueLoadLabel.textContent = 'คิวหนาแน่น';
+          }
+        }
+
+        renderZoneStats();
+
+        if (!el.liveQueueList) return;
+
+        if (totalWaiting === 0) {
+          el.liveQueueList.innerHTML =
+            '<li class="py-7 px-4 text-center rounded-2xl bg-[#0E0D0C] border border-white/10 text-xs text-[#A8A196]">ยังไม่มีคิวรอในขณะนี้ สามารถเดินเข้าใช้บริการได้ทันที</li>';
+          return;
+        }
+
+        el.liveQueueList.innerHTML = state.queueItems
+          .map(function (item, idx) {
+            const positionLabel = idx === 0 ? 'เรียกคิวถัดไป' : 'รออีก ~' + (idx + 1) * 5 + ' น.';
+            const cardStyle = item.isUser
+              ? 'bg-gradient-to-r from-[#241B17] to-[#191412] text-[#F5F2EC] border-[#D4A373]/50'
+              : 'bg-[#0E0D0C] text-[#F5F2EC] border-white/10';
+            const subTextStyle = item.isUser ? 'text-[#D4A373]/90' : 'text-[#A8A196]';
+            const badgeStyle = item.isUser
+              ? 'bg-[#C84B31] text-white font-semibold'
+              : 'bg-white/[0.06] text-[#E5E0D8]';
+
+            return (
+              '<li class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border ' +
+              cardStyle +
+              ' transition">' +
+              '<div class="flex items-center gap-3 min-w-0">' +
+              '<span class="font-display font-bold text-sm text-[#D4A373] shrink-0">' +
+              escapeHtml(item.code) +
+              '</span>' +
+              '<div class="min-w-0">' +
+              '<div class="text-xs sm:text-sm font-medium truncate">' +
+              escapeHtml(item.name) +
+              (item.isUser ? ' • คิวของคุณ' : '') +
+              '</div>' +
+              '<div class="text-[11px] ' +
+              subTextStyle +
+              ' truncate">' +
+              escapeHtml(item.table) +
+              ' • ' +
+              escapeHtml(item.slot) +
+              '</div>' +
+              '</div>' +
+              '</div>' +
+              '<span class="text-[11px] px-2.5 py-1 rounded-full shrink-0 ' +
+              badgeStyle +
+              '">' +
+              escapeHtml(positionLabel) +
+              '</span>' +
+              '</li>'
+            );
+          })
+          .join('');
+      }
+
+      /**
+       * แสดงผลบัตรคิวของลูกค้าปัจจุบัน
+       */
+      function renderUserTicket() {
+        if (!state.activeTicket) {
+          el.emptyTicketState?.classList.remove('hidden');
+          el.activeTicketState?.classList.add('hidden');
+          if (el.ticketStatusBadge) {
+            el.ticketStatusBadge.textContent = 'ยังไม่มีคิวที่จอง';
+            el.ticketStatusBadge.className =
+              'px-3 py-1 rounded-full text-xs font-medium bg-white/[0.06] text-[#D4A373] border border-white/10';
+          }
+          return;
+        }
+
+        const indexInQueue = state.queueItems.findIndex(function (q) {
+          return q.code === state.activeTicket.code;
+        });
+
+        el.emptyTicketState?.classList.add('hidden');
+        el.activeTicketState?.classList.remove('hidden');
+
+        if (el.ticketStatusBadge) {
+          if (indexInQueue === 0) {
+            el.ticketStatusBadge.textContent = 'เตรียมเข้าโต๊ะเร็ว ๆ นี้';
+            el.ticketStatusBadge.className =
+              'px-3 py-1 rounded-full text-xs font-semibold bg-[#C84B31] text-white';
+          } else {
+            el.ticketStatusBadge.textContent = 'ยืนยันบัตรคิวแล้ว';
+            el.ticketStatusBadge.className =
+              'px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-400/30';
+          }
+        }
+
+        const aheadCount = indexInQueue >= 0 ? indexInQueue : 0;
+        const etaMinutes = aheadCount === 0 ? 5 : aheadCount * 5;
+
+        if (el.ticketCode) el.ticketCode.textContent = state.activeTicket.code;
+        if (el.ticketEta) el.ticketEta.textContent = '~' + etaMinutes + ' นาที';
+        if (el.ticketName) el.ticketName.textContent = state.activeTicket.name;
+        if (el.ticketPhone) el.ticketPhone.textContent = state.activeTicket.phone;
+        if (el.ticketTable) el.ticketTable.textContent = state.activeTicket.table;
+        if (el.ticketSlot) el.ticketSlot.textContent = state.activeTicket.slot;
+
+        if (el.ticketSoupsRow && el.ticketSoups) {
+          if (state.activeTicket.soups && state.activeTicket.soups.length > 0) {
+            el.ticketSoupsRow.classList.remove('hidden');
+            el.ticketSoups.textContent = state.activeTicket.soups.join(' / ');
+          } else {
+            el.ticketSoupsRow.classList.add('hidden');
+          }
+        }
+      }
+
+      /**
+       * สร้างรหัสบัตรคิวใหม่ตามโซนโต๊ะที่เลือก
+       * @param {string} prefix
+       * @returns {string}
+       */
+      function generateTicketCode(prefix) {
+        const currentNum = state.nextSequence[prefix] || 1;
+        state.nextSequence[prefix] = currentNum + 1;
+        const padded = String(currentNum).padStart(3, '0');
+        return prefix + '-' + padded;
+      }
+
+      // ผูกเหตุการณ์ปุ่มเลือกขนาดโต๊ะ
+      el.tableButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.selectedTable = {
+            label: btn.getAttribute('data-table') || '1-2 ท่าน',
+            prefix: btn.getAttribute('data-prefix') || 'A',
+            zoneName: btn.getAttribute('data-zone-name') || 'Solo Counter',
+            avgMins: Number(btn.getAttribute('data-avg-mins')) || 8,
+          };
+          renderTableSelection();
+        });
+      });
+
+      // ผูกเหตุการณ์ปุ่มเลือกรอบเวลา
+      el.slotButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.selectedSlot = btn.getAttribute('data-slot') || 'คิวทันที (Walk-in)';
+          renderSlotSelection();
+        });
+      });
+
+      // ผูกเหตุการณ์ปุ่มเลือกน้ำซุป (จำกัดไม่เกิน 2 รสชาติ)
+      el.soupButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const soupName = btn.getAttribute('data-soup');
+          if (!soupName) return;
+
+          const existingIdx = state.selectedSoups.indexOf(soupName);
+          if (existingIdx >= 0) {
+            state.selectedSoups.splice(existingIdx, 1);
+          } else {
+            if (state.selectedSoups.length >= 2) {
+              showToast('เลือกน้ำซุปได้สูงสุด 2 รสชาติต่อการจองครับ', 'info');
+              return;
+            }
+            state.selectedSoups.push(soupName);
+          }
+          renderSoupSelection();
+        });
+      });
+
+      // จัดการการส่งฟอร์มรับคิว
+      el.form?.addEventListener('submit', function (event) {
+        event.preventDefault();
+
+        try {
+          if (state.activeTicket) {
+            showToast(
+              'คุณมีบัตรคิว ' + state.activeTicket.code + ' อยู่แล้ว หากต้องการเปลี่ยนให้ยกเลิกคิวเดิมก่อนครับ',
+              'info'
+            );
+            el.myTicketPanel?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+          }
+
+          const rawName = (el.nameInput?.value || '').trim();
+          const rawPhone = (el.phoneInput?.value || '').trim();
+          const rawNote = (el.noteInput?.value || '').trim();
+          const digitsOnly = rawPhone.replace(/\D/g, '');
+
+          if (!rawName) {
+            showToast('กรุณากรอกชื่อผู้จองก่อนรับบัตรคิวครับ', 'error');
+            el.nameInput?.focus();
+            return;
+          }
+
+          if (digitsOnly.length < 9 || digitsOnly.length > 12) {
+            showToast('กรุณากรอกเบอร์โทรศัพท์ให้ถูกต้อง (9–10 หลัก)', 'error');
+            el.phoneInput?.focus();
+            return;
+          }
+
+          const newCode = generateTicketCode(state.selectedTable.prefix);
+          const newTicket = {
+            code: newCode,
+            name: rawName,
+            phone: rawPhone,
+            note: rawNote,
+            table: state.selectedTable.label,
+            prefix: state.selectedTable.prefix,
+            slot: state.selectedSlot,
+            soups: state.selectedSoups.slice(),
+            isUser: true,
+          };
+
+          state.activeTicket = newTicket;
+          state.queueItems.push(newTicket);
+
+          renderQueueBoard();
+          renderUserTicket();
+
+          showToast('ออกบัตรคิวหมายเลข ' + newCode + ' เรียบร้อยแล้วครับ', 'success');
+          el.myTicketPanel?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } catch (err) {
+          showToast('เกิดข้อผิดพลาดในการสร้างบัตรคิว กรุณาลองใหม่อีกครั้ง', 'error');
+        }
+      });
+
+      // คัดลอกรหัสบัตรคิวโดยรองรับ iFrame ด้วย execCommand พร้อม fallback
+      el.btnCopyTicket?.addEventListener('click', function () {
+        if (!state.activeTicket) return;
+        const textToCopy = state.activeTicket.code;
+
+        try {
+          const tempInput = document.createElement('input');
+          tempInput.value = textToCopy;
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          tempInput.setSelectionRange(0, tempInput.value.length);
+          const copied = document.execCommand('copy');
+          document.body.removeChild(tempInput);
+
+          if (copied) {
+            showToast('คัดลอกรหัสคิว ' + textToCopy + ' แล้ว', 'success');
+          } else {
+            showToast('รหัสคิวของคุณคือ ' + textToCopy, 'info');
+          }
+        } catch (err) {
+          showToast('รหัสคิวของคุณคือ ' + textToCopy, 'info');
+        }
+      });
+
+      // ยกเลิกบัตรคิวของลูกค้า
+      el.btnCancelTicket?.addEventListener('click', function () {
+        if (!state.activeTicket) return;
+
+        const cancelledCode = state.activeTicket.code;
+        state.queueItems = state.queueItems.filter(function (item) {
+          return item.code !== cancelledCode;
+        });
+        state.activeTicket = null;
+
+        renderQueueBoard();
+        renderUserTicket();
+        showToast('ยกเลิกบัตรคิว ' + cancelledCode + ' เรียบร้อยแล้ว', 'info');
+      });
+
+      // จำลองการเรียกคิวถัดไปในร้าน
+      el.btnSimulateAdvance?.addEventListener('click', function () {
+        if (state.queueItems.length === 0) {
+          showToast('ไม่มีคิวรอในระบบขณะนี้ครับ', 'info');
+          return;
+        }
+
+        const calledItem = state.queueItems.shift();
+        if (calledItem) {
+          state.servingCode = calledItem.code;
+          if (state.activeTicket && state.activeTicket.code === calledItem.code) {
+            showToast('ถึงคิวของคุณ (' + calledItem.code + ') แล้ว เชิญที่โต๊ะได้เลยครับ!', 'success');
+            state.activeTicket = null;
+          } else {
+            showToast('กำลังเรียกคิวหมายเลข ' + calledItem.code + ' เข้าโต๊ะ', 'info');
+          }
+        }
+
+        renderQueueBoard();
+        renderUserTicket();
+      });
+
+      // เลื่อนไปยังกล่องบัตรคิวเมื่อกดปุ่มบนแถบนำทาง
+      el.btnJumpTicket?.addEventListener('click', function () {
+        el.myTicketPanel?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      // ปิดกล่องแจ้งเตือน
+      el.toastClose?.addEventListener('click', function () {
+        el.toastBanner?.classList.add('hidden');
+      });
+
+      // เรนเดอร์หน้าจอเริ่มต้น
+      renderTableSelection();
+      renderSlotSelection();
+      renderSoupSelection();
+      renderQueueBoard();
+      renderUserTicket();
+    })();
+  </script>
+</body>
+</html>
